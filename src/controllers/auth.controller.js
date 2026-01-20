@@ -36,7 +36,19 @@ exports.signup = async (req, res) => {
     wedding.gifts = giftDocs.map((g) => g._id);
     await wedding.save();
 
-    res.status(201).json({ message: "Signup successful" });
+res.status(201).json({
+  success: true,
+  message: "Signup successful",
+  weddingId: wedding._id,
+  user: {
+    coupleid: couple._id,
+    coupleName: couple.coupleName,
+    email: couple.email,
+    role: couple.role,
+  },
+});
+
+
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -64,7 +76,7 @@ exports.login = async (req, res) => {
  res.json({
       token,
       user: {
-        id: couple._id,
+        coupleid: couple._id,
         coupleName: couple.coupleName,
         email: couple.email,
         role: couple.role,

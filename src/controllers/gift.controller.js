@@ -15,5 +15,20 @@ exports.bookGift = async (req, res) => {
 
   await gift.save();
 
-  res.json({ message: "Gift booked" });
+  res.json(gift);
+};
+
+
+exports.getGiftsByWedding = async (req, res) => {
+  try {
+    const { weddingId } = req.params;
+
+    const gifts = await Gift.find({ weddingId }).sort({
+      createdAt: -1,
+    });
+
+    res.json(gifts);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 };

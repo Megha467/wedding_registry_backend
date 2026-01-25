@@ -56,31 +56,40 @@ res.status(201).json({
 
 //login
 exports.login = async (req, res) => {
-  const { email, password } = req.body;
+  try {
+    const { email, password } = req.body;
 
-  const couple = await Couple.findOne({ email });
-  if (!couple) {
-    return res.status(400).json({ message: "Invalid credentials" });
-  }
+    const couple = await Couple.findOne({ email });
+    if (!couple) {
+      return res.status(400).json({
+        message: "Email not registered",
+      });
+    }
 
-  const isMatch = await bcrypt.compare(password, couple.password);
-  if (!isMatch) {
-    return res.status(400).json({ message: "Invalid credentials" });
-  }
+    const isMatch = await bcrypt.compare(password, couple.password);
+    if (!isMatch) {
+      return res.status(400).json({
+        message: "Incorrect password",
+      });
+    }
 
-  const token = jwt.sign(
-    { id: couple._id, role: couple.role },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" }
-  );
- res.json({
+    const token = jwt.sign(
+      { id: couple._id, role: couple.role },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    res.json({
       token,
       user: {
-        coupleid: couple._id,
+        coupleId: couple._id,
         coupleName: couple.coupleName,
         email: couple.email,
         role: couple.role,
       },
     });
- 
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
 };
+ 

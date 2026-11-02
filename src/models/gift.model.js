@@ -4,13 +4,21 @@ const GiftSchema = new mongoose.Schema({
   weddingId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Wedding",
+    required: true,
+    index: true,
   },
-  name: String,
+  name: {
+    type: String,
+    required: true,
+  },
+  description: String,
+  link: String, // where to buy it
+  price: Number,
   isBooked: {
     type: Boolean,
     default: false,
   },
-  bookedBy: String,
+  bookedBy: String, // visible to the couple only
   bookedAt: Date,
 }, { timestamps: true });
 

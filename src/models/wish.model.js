@@ -4,6 +4,8 @@ const WishSchema = new mongoose.Schema({
   weddingId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Wedding",
+    required: true,
+    index: true,
   },
   senderName: String,
   relation: String,

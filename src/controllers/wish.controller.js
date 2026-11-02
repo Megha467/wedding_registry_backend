@@ -1,30 +1,27 @@
 const Wish = require("../models/wish.model");
+const validate = require("../utils/validate");
+
+// What guests see of each other's wishes (same set on every public endpoint).
+exports.PUBLIC_WISH_FIELDS = "senderName relation message createdAt";
+
 exports.sendWish = async (req, res) => {
   const { weddingId } = req.params;
-  const { senderName, relation, message } = req.body;
-  const wish =  await Wish.create({
+  const body = req.body || {};
+
+  const wish = await Wish.create({
     weddingId,
-    senderName,
-    relation,
-    message,
+    senderName: validate.text(body.senderName, "senderName", { required: true, max: 100 }),
+    relation: validate.text(body.relation, "relation", { max: 50 }),
+    message: validate.text(body.message, "message", { required: true, max: 1000 }),
   });
 
-  //res.json({ message: "Wish sent successfully" });
   res.status(201).json(wish);
 };
 
-
 exports.getWishes = async (req, res) => {
-  try {
-    const { weddingId } = req.params;
+  const wishes = await Wish.find({ weddingId: req.params.weddingId })
+    .select(exports.PUBLIC_WISH_FIELDS)
+    .sort({ createdAt: -1 });
 
-    const wishes = await Wish.find({ weddingId })
-      .sort({ createdAt: -1 });
-
-    res.json(wishes);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
+  res.json(wishes);
 };
-
-

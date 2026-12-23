@@ -16,6 +16,8 @@ const InviteSchema = new mongoose.Schema({
   phone: String,
   relation: String,
   note: String, // private note for the couple
+  guestMessage: String, // personal message shown to the guest (invite page and email)
+  songRequest: String, // song the guest would like the DJ to play (optional, from the RSVP)
   guestsCount: { // how many people this invite covers
     type: Number,
     default: 1,
@@ -36,6 +38,12 @@ const InviteSchema = new mongoose.Schema({
     default: 0,
   },
   respondedAt: Date,
+  // When the invite email was last sent from the app, and how many times.
+  emailSentAt: Date,
+  emailSentCount: {
+    type: Number,
+    default: 0,
+  },
 }, { timestamps: true });
 
 module.exports = mongoose.model("Invite", InviteSchema);

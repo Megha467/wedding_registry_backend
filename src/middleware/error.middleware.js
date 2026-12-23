@@ -4,7 +4,8 @@ exports.notFound = (req, res) => {
 
 // Every error reaches the client as JSON { message }.
 exports.errorHandler = (err, req, res, next) => {
-  if (err.status && err.status < 500) {
+  // 5xx messages are hidden unless the error was made to be shown (err.expose).
+  if (err.status && (err.status < 500 || err.expose)) {
     return res.status(err.status).json({ message: err.message });
   }
   if (err.name === "CastError") {

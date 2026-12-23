@@ -1,16 +1,23 @@
 const mongoose = require("mongoose");
 
-const CoupleSchema = new mongoose.Schema({
+const ROLES = ["couple", "admin"];
+
+// Couples sign up themselves; admins are created with `npm run create-admin`.
+// Guests have no account: their invite link is their identity.
+const UserSchema = new mongoose.Schema({
   coupleName: {
     type: String,
-    required: true,
     trim: true,
+    required() {
+      return this.role === "couple";
+    },
   },
   email: {
     type: String,
     required: true,
     unique: true,
     trim: true,
+    lowercase: true,
   },
   password: {
     type: String,
@@ -19,9 +26,10 @@ const CoupleSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ["couple", "admin"],
+    enum: ROLES,
     default: "couple",
   },
 }, { timestamps: true });
 
-module.exports = mongoose.model("Couple", CoupleSchema);
+module.exports = mongoose.model("User", UserSchema);
+module.exports.ROLES = ROLES;

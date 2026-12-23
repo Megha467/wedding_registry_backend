@@ -1,6 +1,6 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const Couple = require("../models/couple.model");
+const User = require("../models/user.model");
 const Wedding = require("../models/wedding.model");
 const Gift = require("../models/gift.model");
 const HttpError = require("../utils/httpError");
@@ -37,11 +37,11 @@ exports.signup = async (req, res) => {
   const weddingDate = validate.date(body.weddingDate, "weddingDate");
   const giftNames = parseGiftNames(body.gifts);
 
-  if (await Couple.exists({ email })) {
+  if (await User.exists({ email })) {
     throw new HttpError(409, "Email already registered");
   }
 
-  const couple = await Couple.create({
+  const couple = await User.create({
     coupleName,
     email,
     password: await bcrypt.hash(password, 10),
@@ -58,7 +58,7 @@ exports.signup = async (req, res) => {
     await Gift.insertMany(giftNames.map((name) => ({ weddingId: wedding._id, name })));
   } catch (err) {
     if (wedding) await Wedding.deleteOne({ _id: wedding._id });
-    await Couple.deleteOne({ _id: couple._id });
+    await User.deleteOne({ _id: couple._id });
     throw err;
   }
 
@@ -73,23 +73,25 @@ exports.signup = async (req, res) => {
 
 exports.login = async (req, res) => {
   const body = req.body || {};
-  const email = validate.text(body.email, "email", { required: true, max: 254 });
+  const email = validate.text(body.email, "email", { required: true, max: 254 }).toLowerCase();
   const { password } = body;
   if (typeof password !== "string" || !password) {
     throw new HttpError(400, "password is required");
   }
 
-  const couple = await Couple.findOne({ email }).select("+password");
+  const user = await User.findOne({ email }).select("+password");
   // Same answer for unknown email and wrong password, so emails can't be probed.
-  if (!couple || !(await bcrypt.compare(password, couple.password))) {
+  if (!user || !(await bcrypt.compare(password, user.password))) {
     throw new HttpError(401, "Invalid email or password");
   }
 
-  const wedding = await Wedding.findOne({ coupleId: couple._id }).select("_id");
+  // Admins have no wedding.
+  const wedding =
+    user.role === "couple" ? await Wedding.findOne({ coupleId: user._id }).select("_id") : null;
 
   res.json({
-    token: signToken(couple),
+    token: signToken(user),
     weddingId: wedding?._id ?? null,
-    user: exports.toUser(couple),
+    user: exports.toUser(user),
   });
 };

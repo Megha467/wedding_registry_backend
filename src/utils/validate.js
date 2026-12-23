@@ -22,8 +22,9 @@ exports.text = (value, field, { required = false, max = 200 } = {}) => {
   return trimmed;
 };
 
+// Lowercased, so "Megha@x.com" and "megha@x.com" are the same account.
 exports.email = (value, field = "email", { required = true } = {}) => {
-  const email = exports.text(value, field, { required, max: 254 });
+  const email = exports.text(value, field, { required, max: 254 })?.toLowerCase();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new HttpError(400, `${field} is not a valid email`);
   }
@@ -48,6 +49,28 @@ exports.date = (value, field) => {
     throw new HttpError(400, `${field} is not a valid date`);
   }
   return date;
+};
+
+// "HH:mm" (24-hour), or undefined when empty.
+exports.time = (value, field) => {
+  const time = exports.text(value, field, { max: 5 });
+  if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+    throw new HttpError(400, `${field} must be a time like 18:30`);
+  }
+  return time;
+};
+
+// IANA time zone such as "Asia/Kolkata", or undefined when empty.
+exports.timeZone = (value, field) => {
+  const zone = exports.text(value, field, { max: 64 });
+  if (zone) {
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: zone });
+    } catch {
+      throw new HttpError(400, `${field} is not a valid time zone`);
+    }
+  }
+  return zone;
 };
 
 // Number within [min, max], or null when empty.
